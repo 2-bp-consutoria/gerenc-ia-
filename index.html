@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comando. — IA para gerentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0A0D13;
+    --ink-2:#0E121A;
+    --ink-3:#141A24;
+    --ink-4:#1A212D;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.15);
+    --paper:#EAEEF4;
+    --muted:#93A0B4;
+    --faint:#64707F;
+
+    --go:#34E3A4;          /* no verde / meta batida */
+    --go-deep:#12B981;
+    --amber:#F5B23D;        /* atenção */
+    --red:#F4574C;          /* incêndio */
+    --steel:#7DA2E8;        /* dado / neutro */
+
+    --r:14px;
+    --r-lg:20px;
+    --maxw:1140px;
+    --pad:clamp(20px,5vw,40px);
+
+    --display:'Archivo',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* faint dashboard grid + hero glow */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(120% 80% at 50% -10%,#000 20%,transparent 75%);
+    mask-image:radial-gradient(120% 80% at 50% -10%,#000 20%,transparent 75%);
+    opacity:.35;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  ::selection{background:var(--go);color:#03140D}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad);position:relative;z-index:1}
+  .section{padding-top:clamp(72px,10vw,128px);padding-bottom:clamp(72px,10vw,128px);position:relative;z-index:1}
+
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--go);display:inline-flex;align-items:center;gap:9px;
+  }
+  .eyebrow.muted{color:var(--faint)}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--go);box-shadow:0 0 12px var(--go)}
+  .eyebrow.muted .dot{background:var(--faint);box-shadow:none}
+
+  h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+  .go{color:var(--go)}
+  .lede{color:var(--muted);font-size:clamp(15px,1.6vw,17px);max-width:56ch}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;
+    font-size:15px;letter-spacing:-.01em;border-radius:12px;padding:16px 26px;cursor:pointer;border:0;
+    background:linear-gradient(180deg,var(--go),var(--go-deep));color:#03140D;
+    box-shadow:0 0 0 1px rgba(52,227,164,.4),0 14px 40px -12px rgba(18,185,129,.7);
+    transition:transform .18s ease,box-shadow .18s ease;white-space:nowrap;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(52,227,164,.6),0 20px 52px -12px rgba(18,185,129,.85)}
+  .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .btn .arw{transition:transform .18s ease}
+  .btn:hover .arw{transform:translateX(4px)}
+  .btn-ghost{
+    background:transparent;color:var(--paper);box-shadow:inset 0 0 0 1px var(--line-2);
+  }
+  .btn-ghost:hover{box-shadow:inset 0 0 0 1px var(--paper);transform:translateY(-2px)}
+  .microtrust{font-family:var(--mono);font-size:12px;color:var(--faint);margin-top:16px;letter-spacing:.01em}
+
+  /* ---------- Nav ---------- */
+  header.nav{position:sticky;top:0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+  header.nav.scrolled{background:rgba(10,13,19,.82);backdrop-filter:blur(14px);border-color:var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .logo{font-family:var(--display);font-weight:900;font-size:21px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+  .logo .mk{color:var(--go)}
+  .logo .sub{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.18em;color:var(--faint);text-transform:uppercase;border-left:1px solid var(--line-2);padding-left:10px}
+  .nav-links{display:flex;align-items:center;gap:30px}
+  .nav-links a.lnk{font-size:14px;color:var(--muted);transition:color .15s}
+  .nav-links a.lnk:hover{color:var(--paper)}
+  .nav-cta{font-family:var(--display);font-weight:700;font-size:14px;padding:10px 20px;border-radius:10px;background:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line-2)}
+  .nav-cta:hover{box-shadow:inset 0 0 0 1px var(--go);color:var(--go)}
+  @media(max-width:880px){.nav-links .lnk{display:none}}
+
+  /* ---------- Hero ---------- */
+  .hero{padding-top:clamp(48px,7vw,84px);padding-bottom:clamp(56px,8vw,96px);position:relative}
+  .hero-glow{position:absolute;top:-140px;left:50%;transform:translateX(-50%);width:900px;height:520px;
+    background:radial-gradient(closest-side,rgba(18,185,129,.20),transparent 72%);z-index:0;pointer-events:none;filter:blur(4px)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,64px);align-items:center;position:relative;z-index:1}
+  .hero h1{font-size:clamp(38px,6vw,66px);margin:22px 0 20px}
+  .hero .lede{font-size:clamp(16px,1.8vw,19px);max-width:50ch}
+  .hero-cta{display:flex;flex-direction:column;align-items:flex-start;margin-top:34px}
+  @media(max-width:940px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero .lede{max-width:60ch}
+  }
+
+  /* ---------- Command panel (signature) ---------- */
+  .panel{
+    background:linear-gradient(180deg,var(--ink-3),var(--ink-2));
+    border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;
+    box-shadow:0 40px 90px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .panel-head .ttl{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+  .panel-head .live{font-family:var(--mono);font-size:11px;color:var(--go);display:flex;align-items:center;gap:7px}
+  .panel-head .live b{width:7px;height:7px;border-radius:50%;background:var(--go);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .panel-main{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+  .gauge{position:relative;width:132px;height:132px;flex:none}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .val .n{font-family:var(--mono);font-weight:600;font-size:30px;color:var(--paper);line-height:1}
+  .gauge .val .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin-top:5px}
+  .farois{display:flex;flex-direction:column;gap:9px}
+  .farol{display:flex;align-items:center;gap:11px;background:var(--ink);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .farol .fd{width:9px;height:9px;border-radius:50%;flex:none}
+  .farol .fn{font-size:13px;color:var(--paper);flex:1}
+  .farol .fs{font-family:var(--mono);font-size:11px;letter-spacing:.05em}
+  .fd.g{background:var(--go);box-shadow:0 0 10px var(--go)} .fs.g{color:var(--go)}
+  .fd.a{background:var(--amber);box-shadow:0 0 10px var(--amber)} .fs.a{color:var(--amber)}
+  .fd.r{background:var(--red);box-shadow:0 0 10px var(--red)} .fs.r{color:var(--red)}
+  .panel-ai{margin-top:16px;background:rgba(52,227,164,.07);border:1px solid rgba(52,227,164,.25);border-radius:12px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start}
+  .panel-ai .tag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--go);text-transform:uppercase;border:1px solid rgba(52,227,164,.35);border-radius:6px;padding:3px 7px;flex:none;margin-top:1px}
+  .panel-ai p{font-size:13.5px;color:var(--paper)}
+  .panel-ai p b{color:var(--go);font-weight:600}
+  .panel-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .kpi{background:var(--ink);border:1px solid var(--line);border-radius:11px;padding:12px}
+  .kpi .kn{font-family:var(--mono);font-weight:600;font-size:20px;color:var(--paper)}
+  .kpi .kn.up{color:var(--go)}
+  .kpi .kl{font-size:11px;color:var(--faint);margin-top:2px}
+
+  /* ---------- Section header ---------- */
+  .sec-head{max-width:640px}
+  .sec-head.center{margin:0 auto;text-align:center}
+  .sec-head h2{font-size:clamp(28px,4.2vw,46px);margin:16px 0 14px}
+  .sec-head.center .lede{margin-left:auto;margin-right:auto}
+
+  /* ---------- Problem ---------- */
+  .prob-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,5vw,72px);align-items:start;margin-top:8px}
+  .prob-grid h2{font-size:clamp(30px,4.4vw,50px);line-height:1.02}
+  .prob-grid > div:first-child .lede{margin-top:22px}
+  .prob-cards{display:flex;flex-direction:column;gap:14px}
+  .pc{background:var(--ink-3);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;transition:border-color .2s,transform .2s}
+  .pc:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .pc .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px;background:rgba(244,87,76,.1);border:1px solid rgba(244,87,76,.28)}
+  .pc.amber .ic{background:rgba(245,178,61,.1);border-color:rgba(245,178,61,.3)}
+  .pc h3{font-size:16px;font-weight:700;margin-bottom:5px;font-family:var(--display)}
+  .pc p{font-size:14px;color:var(--muted)}
+  @media(max-width:820px){.prob-grid{grid-template-columns:1fr}}
+
+  /* ---------- Pillars ---------- */
+  .band-tint{background:linear-gradient(180deg,#0C1017,#0A0D13)}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
+  .pill{background:var(--ink-3);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;transition:border-color .2s,transform .2s,background .2s;position:relative;overflow:hidden}
+  .pill:hover{border-color:var(--line-2);transform:translateY(-3px);background:var(--ink-4)}
+  .pill .pic{width:40px;height:40px;border-radius:10px;background:rgba(52,227,164,.1);border:1px solid rgba(52,227,164,.28);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px}
+  .pill h3{font-size:17px;font-family:var(--display);font-weight:700;margin-bottom:9px;line-height:1.2}
+  .pill p{font-size:14px;color:var(--muted);margin-bottom:16px}
+  .pill .ptag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--go);text-transform:uppercase;border:1px solid rgba(52,227,164,.28);border-radius:7px;padding:5px 9px;display:inline-block}
+  @media(max-width:900px){.pillars{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.pillars{grid-template-columns:1fr}}
+
+  .cta-band{display:flex;justify-content:center;margin-top:56px;flex-direction:column;align-items:center}
+
+  /* ---------- Systems grid ---------- */
+  .sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:52px}
+  .sys{background:var(--ink-3);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;grid-template-columns:auto 1fr;gap:16px;transition:border-color .2s,transform .2s}
+  .sys:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .sys .sic{width:38px;height:38px;border-radius:10px;background:var(--ink);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  .sys h3{font-size:16px;font-family:var(--display);font-weight:700;margin-bottom:6px}
+  .sys p{font-size:13.5px;color:var(--muted)}
+  .sys.wide{grid-column:1/-1}
+  @media(max-width:760px){.sys-grid{grid-template-columns:1fr}.sys.wide{grid-column:auto}}
+
+  /* ---------- Lives ---------- */
+  .lives-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(32px,5vw,64px);align-items:center;margin-top:8px}
+  .lives-grid h2{font-size:clamp(28px,4vw,44px)}
+  .live-list{display:flex;flex-direction:column;gap:12px}
+  .live-item{display:flex;align-items:center;gap:15px;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:border-color .2s,transform .2s}
+  .live-item:hover{border-color:var(--line-2);transform:translateX(4px)}
+  .live-item .li-ic{width:32px;height:32px;border-radius:9px;background:var(--ink);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  .live-item .li-t{flex:1;font-size:14.5px;font-weight:500}
+  .live-item .li-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:4px 8px;border-radius:6px;text-transform:uppercase;color:var(--steel);background:rgba(125,162,232,.1);border:1px solid rgba(125,162,232,.25)}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+  .chip{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+  @media(max-width:820px){.lives-grid{grid-template-columns:1fr}}
+
+  /* ---------- Support ---------- */
+  .sup-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,64px);align-items:center}
+  .chatbox{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9)}
+  .chat-top{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;color:var(--muted);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .chat-top b{width:7px;height:7px;border-radius:50%;background:var(--go);box-shadow:0 0 8px var(--go)}
+  .msg{max-width:82%;padding:12px 15px;border-radius:14px;font-size:13.5px;margin-bottom:11px;line-height:1.5}
+  .msg.them{background:var(--ink-3);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .msg.you{background:linear-gradient(180deg,rgba(52,227,164,.16),rgba(18,185,129,.1));border:1px solid rgba(52,227,164,.28);margin-left:auto;border-bottom-right-radius:5px}
+  .msg.you ol{margin:6px 0 0 18px;padding:0}
+  .msg.you li{margin-bottom:3px}
+  .msg .ok{color:var(--go);font-family:var(--mono);font-size:11px;margin-top:6px;display:block}
+  .sup-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
+  .sup-stats .ss{background:var(--ink-2);padding:16px;text-align:center}
+  .sup-stats .ss .n{font-family:var(--mono);font-weight:600;font-size:22px;color:var(--go)}
+  .sup-stats .ss .l{font-size:11px;color:var(--faint);margin-top:3px}
+  .sup-list{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:15px}
+  .sup-list li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--paper)}
+  .sup-list .ck{color:var(--go);flex:none;margin-top:2px}
+  @media(max-width:820px){.sup-grid{grid-template-columns:1fr}}
+
+  /* ---------- Timeline ---------- */
+  .tl-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(32px,5vw,64px);align-items:start}
+  .tl-grid h2{font-size:clamp(28px,4vw,44px)}
+  .timeline{display:flex;flex-direction:column;gap:12px}
+  .tl-item{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+  .tl-item .tl-dot{width:9px;height:9px;border-radius:50%;background:var(--go);box-shadow:0 0 10px var(--go)}
+  .tl-item .tl-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--go);text-transform:uppercase;display:block;margin-bottom:3px}
+  .tl-item .tl-t{font-size:14.5px;font-weight:500}
+  .tl-item .tl-date{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .tl-more{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;margin-top:16px}
+  @media(max-width:820px){.tl-grid{grid-template-columns:1fr}}
+
+  /* ---------- Testimonials ---------- */
+  .tst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:52px}
+  .tst{background:var(--ink-3);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+  .tst:hover{border-color:var(--line-2);transform:translateY(-3px)}
+  .stars{color:var(--amber);font-size:13px;letter-spacing:2px;margin-bottom:14px}
+  .tst p{font-size:14.5px;color:var(--paper);flex:1;line-height:1.6}
+  .tst .who{display:flex;align-items:center;gap:11px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+  .tst .av{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:15px;color:#03140D;flex:none}
+  .tst .who .nm{font-size:14px;font-weight:600}
+  .tst .who .rl{font-size:12px;color:var(--faint)}
+  @media(max-width:900px){.tst-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){.tst-grid{grid-template-columns:1fr}}
+
+  /* ---------- For whom ---------- */
+  .fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+  .fit{border-radius:var(--r);padding:28px 26px;border:1px solid var(--line)}
+  .fit.yes{background:rgba(52,227,164,.05);border-color:rgba(52,227,164,.22)}
+  .fit.no{background:var(--ink-3)}
+  .fit h3{font-size:17px;font-family:var(--display);display:flex;align-items:center;gap:9px;margin-bottom:18px}
+  .fit.yes h3{color:var(--go)} .fit.no h3{color:var(--red)}
+  .fit ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+  .fit li{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;color:var(--muted)}
+  .fit li .m{flex:none;margin-top:1px;font-weight:700}
+  .fit.yes li .m{color:var(--go)} .fit.no li .m{color:var(--red)}
+  @media(max-width:700px){.fit-grid{grid-template-columns:1fr}}
+
+  /* ---------- Credibility ---------- */
+  .cred{background:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-lg);padding:clamp(28px,4vw,44px);margin-top:48px;text-align:center}
+  .cred .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 auto 28px;max-width:680px}
+  .cred .st .n{font-family:var(--display);font-weight:900;font-size:clamp(26px,3.4vw,40px);color:var(--go)}
+  .cred .st .l{font-size:12px;color:var(--faint);margin-top:4px}
+  .cred p.who{font-size:16px;color:var(--paper);max-width:52ch;margin:0 auto}
+  .cred p.note{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:18px}
+
+  /* ---------- Pricing ---------- */
+  .price-wrap{max-width:600px;margin:52px auto 0}
+  .price-note{background:linear-gradient(180deg,rgba(245,178,61,.08),transparent);border:1px solid rgba(245,178,61,.25);border-radius:var(--r);padding:18px 22px;margin-bottom:16px;font-size:14px;color:var(--muted)}
+  .price-note b{color:var(--amber);font-weight:600}
+  .price-card{background:linear-gradient(180deg,var(--ink-3),var(--ink-2));border:1px solid var(--line-2);border-radius:var(--r-lg);padding:clamp(24px,4vw,34px);box-shadow:0 50px 100px -50px rgba(0,0,0,.9)}
+  .price-card .badge{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--go);text-align:center;display:block;margin-bottom:22px}
+  .stack{display:flex;flex-direction:column;gap:11px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+  .stack .row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+  .stack .row .v{font-family:var(--mono);color:var(--faint);text-decoration:line-through}
+  .stack .row.total{color:var(--paper);font-weight:600;padding-top:8px}
+  .stack .row.total .v{text-decoration:line-through;color:var(--faint)}
+  .price-big{text-align:center;padding:26px 0 8px}
+  .price-big .pl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .price-big .amt{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-top:8px}
+  .price-big .amt .cur{font-family:var(--display);font-weight:700;font-size:24px;color:var(--paper)}
+  .price-big .amt .n{font-family:var(--display);font-weight:900;font-size:clamp(56px,9vw,78px);color:var(--go);line-height:1}
+  .price-big .amt .per{font-size:15px;color:var(--muted)}
+  .price-big .pd{font-family:var(--mono);font-size:11px;color:var(--go);margin-top:6px}
+  .feats{list-style:none;display:flex;flex-direction:column;gap:12px;margin:22px 0 26px}
+  .feats li{display:flex;gap:11px;font-size:14px;color:var(--paper)}
+  .feats .ck{color:var(--go);flex:none}
+  .price-card .btn{width:100%;justify-content:center;font-size:16px;padding:18px}
+  .guarantee{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:18px}
+  .guarantee span{font-family:var(--mono);font-size:11px;color:var(--faint);display:flex;align-items:center;gap:6px}
+
+  /* ---------- FAQ ---------- */
+  .faq{max-width:760px;margin:44px auto 0}
+  details.q{border-bottom:1px solid var(--line)}
+  details.q summary{list-style:none;cursor:pointer;padding:22px 4px;display:flex;justify-content:space-between;align-items:center;gap:20px;font-family:var(--display);font-weight:600;font-size:16.5px;transition:color .15s}
+  details.q summary::-webkit-details-marker{display:none}
+  details.q summary:hover{color:var(--go)}
+  details.q summary .pm{font-family:var(--mono);font-weight:400;color:var(--go);font-size:22px;transition:transform .2s;flex:none}
+  details.q[open] summary .pm{transform:rotate(45deg)}
+  details.q .ans{padding:0 4px 24px;color:var(--muted);font-size:14.5px;max-width:64ch}
+
+  /* ---------- Final CTA ---------- */
+  .final{position:relative;text-align:center;overflow:hidden}
+  .final .fglow{position:absolute;bottom:-160px;left:50%;transform:translateX(-50%);width:900px;height:500px;background:radial-gradient(closest-side,rgba(18,185,129,.22),transparent 72%);z-index:0}
+  .final .wrap{position:relative;z-index:1}
+  .final h2{font-size:clamp(30px,5vw,54px);max-width:16ch;margin:20px auto 18px}
+  .final .lede{margin:0 auto 30px;text-align:center}
+  .final .facts{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+  .final .facts span{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .final .btn{font-size:17px;padding:20px 34px}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);padding:44px 0;position:relative;z-index:1}
+  .foot{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+  .foot .fl{font-family:var(--display);font-weight:900;font-size:18px}
+  .foot .fl .mk{color:var(--go)}
+  .foot .fl .cnpj{font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:400;margin-top:5px}
+  .foot .flinks{display:flex;gap:22px;font-size:13px;color:var(--muted)}
+  .foot .flinks a:hover{color:var(--paper)}
+  .disc{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:26px;max-width:80ch;line-height:1.6}
+
+  /* ---------- Reveal ---------- */
+  .rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .rv.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .rv{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><span>Comando<span class="mk">.</span></span><span class="sub">IA p/ gerentes</span></a>
+    <nav class="nav-links">
+      <a class="lnk" href="#sistemas">Sistemas</a>
+      <a class="lnk" href="#conteudo">Conteúdo</a>
+      <a class="lnk" href="#lives">Lives</a>
+      <a class="lnk" href="#depoimentos">Depoimentos</a>
+      <a class="lnk" href="#faq">FAQ</a>
+      <a class="nav-cta" href="#preco">Entrar →</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Comunidade para quem gerencia gente</span>
+      <h1>Toda semana, um sistema de IA pra você <span class="go">bater meta com o time</span> — e sair no horário.</h1>
+      <p class="lede">Não é curso de prompt. É a sua operação de gestão montada em cima de IA: rode a rotina no automático, entre em reunião com o dado na mão, cobre o time sem virar o vilão e reporte pra diretoria em minutos. Por menos que um almoço de negócios por semana.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#preco">Garantir minha vaga — R$97/mês <span class="arw">→</span></a>
+        <span class="microtrust">Garantia incondicional de 7 dias · Cancele quando quiser</span>
+      </div>
+    </div>
+
+    <!-- SIGNATURE: painel do gerente -->
+    <div class="panel rv">
+      <div class="panel-head">
+        <span class="ttl">Painel do gerente · seg 08:12</span>
+        <span class="live"><b></b>ao vivo</span>
+      </div>
+      <div class="panel-main">
+        <div class="gauge">
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="11"/>
+            <circle id="gaugeArc" cx="66" cy="66" r="52" fill="none" stroke="var(--go)" stroke-width="11"
+              stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+          </svg>
+          <div class="val"><span class="n" id="gaugeNum">0%</span><span class="l">Meta do mês</span></div>
+        </div>
+        <div class="farois">
+          <div class="farol"><span class="fd g"></span><span class="fn">Produtividade do time</span><span class="fs g">no verde</span></div>
+          <div class="farol" id="farolFlip"><span class="fd a"></span><span class="fn">Prazo do projeto Aurora</span><span class="fs a">atenção</span></div>
+          <div class="farol"><span class="fd g"></span><span class="fn">Absenteísmo</span><span class="fs g">no verde</span></div>
+        </div>
+      </div>
+      <div class="panel-ai">
+        <span class="tag">IA sugere</span>
+        <p>Antecipe o 1-a-1 com a <b>Ana</b>: 2 entregas atrasadas e queda no ritmo. Roteiro pronto pra editar.</p>
+      </div>
+      <div class="panel-kpis">
+        <div class="kpi"><div class="kn up">+18%</div><div class="kl">Vendas vs. meta</div></div>
+        <div class="kpi"><div class="kn">25min</div><div class="kl">Reunião média</div></div>
+        <div class="kpi"><div class="kn up">4h</div><div class="kl">Devolvidas/sem</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="section" id="problema">
+  <div class="wrap">
+    <span class="eyebrow muted"><span class="dot"></span>O problema</span>
+    <div class="prob-grid">
+      <div>
+        <h2 class="rv">Você foi promovido pra <span class="go">liderar</span>. E passa o dia resolvendo o que era pra ser rotina.</h2>
+        <p class="lede rv">A promoção veio pela sua entrega. Só que gerenciar é outro jogo: agora você responde por meta, por prazo e por gente — e ninguém te deu o manual. Aí o dia enche de urgência e a liderança fica pra depois.</p>
+      </div>
+      <div class="prob-cards">
+        <div class="pc rv"><div class="ic">🔥</div><div><h3>A rotina depende de você pra tudo</h3><p>Cada relatório, cada aprovação, cada "rapidinho" passa pela sua mesa. Você virou o gargalo da própria equipe — e ninguém cresce embaixo de quem não delega.</p></div></div>
+        <div class="pc amber rv"><div class="ic">🔁</div><div><h3>Reunião que não decide nada</h3><p>Uma hora de call, ata que ninguém lê, e na semana seguinte os mesmos assuntos voltam. Você sai da reunião mais atrasado do que entrou.</p></div></div>
+        <div class="pc rv"><div class="ic">📉</div><div><h3>Meta apertando e o dado espalhado</h3><p>A resposta está em quatro planilhas, dois grupos de WhatsApp e na cabeça de quem saiu de férias. Quando você junta tudo, o mês já virou.</p></div></div>
+        <div class="pc amber rv"><div class="ic">🤖</div><div><h3>Todo mundo fala de IA, ninguém mostra pro seu cargo</h3><p>Prompt genérico não cobra entrega, não conduz um 1-a-1, não trata anomalia. Você precisa de sistema pro seu trabalho — não de mais um vídeo de "10 prompts mágicos".</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="section band-tint" id="sistemas">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow"><span class="dot"></span>A solução</span>
+      <h2 class="rv">Os 6 sistemas que todo gerente devia ter rodando</h2>
+      <p class="lede rv">Não é aula de IA. É a sua operação de gestão em cima de IA — você copia, adapta ao seu time e coloca pra rodar essa semana.</p>
+    </div>
+    <div class="pillars">
+      <div class="pill rv"><div class="pic">⚙️</div><h3>Rotina no automático</h3><p>Checklists, cobranças e status report rodando sozinhos. A IA acompanha as entregas e te avisa o que saiu do trilho antes de virar incêndio.</p><span class="ptag">Gerenciamento da rotina</span></div>
+      <div class="pill rv"><div class="pic">🎯</div><h3>Reuniões que rendem</h3><p>Pauta montada com o que importa, ata e plano de ação saindo prontos, follow-up automático. A reunião de 60 minutos vira 25.</p><span class="ptag">Reunião 1-clique</span></div>
+      <div class="pill rv"><div class="pic">📊</div><h3>Decisão com dado, não com achismo</h3><p>Seus indicadores lidos e resumidos pela IA: o que subiu, o que caiu e a provável causa. Você entra na reunião com o número e a leitura.</p><span class="ptag">Painel vivo</span></div>
+      <div class="pill rv"><div class="pic">🧭</div><h3>Time que anda sem você em cima</h3><p>Delegação clara, feedback estruturado e plano de desenvolvimento por pessoa. A IA te ajuda a formar gente — não a substituir.</p><span class="ptag">Liderança</span></div>
+      <div class="pill rv"><div class="pic">📈</div><h3>Report pra diretoria em minutos</h3><p>Do dado bruto ao slide pronto pra apresentar. Você conta a história do mês sem passar a madrugada no PowerPoint.</p><span class="ptag">Report</span></div>
+      <div class="pill rv"><div class="pic">🤝</div><h3>Rede de gerentes de verdade</h3><p>Troca com quem vive o mesmo dilema: promover ou demitir, cobrar sem quebrar, bater meta sem quebrar o time.</p><span class="ptag">Networking</span></div>
+    </div>
+    <div class="cta-band">
+      <a class="btn" href="#preco">Quero acesso a tudo isso — R$97/mês <span class="arw">→</span></a>
+      <span class="microtrust">Garantia de 7 dias · Cancele quando quiser</span>
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEMS / CONTENT -->
+<section class="section" id="conteudo">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow muted">Trilhas de conhecimento</span>
+      <h2 class="rv">Os sistemas que você vai dominar</h2>
+      <p class="lede rv">+20h organizadas por situação de gestão. Cada trilha é um problema resolvido — não aula solta pra você assistir e esquecer.</p>
+    </div>
+    <div class="sys-grid">
+      <div class="sys rv"><div class="sic">📋</div><div><h3>Rotina & anomalias</h3><p>Monte o gerenciamento da rotina da sua área com IA: itens de verificação, tratamento de anomalia e cobrança automática. Nunca mais "me avisa quando terminar".</p></div></div>
+      <div class="sys rv"><div class="sic">💬</div><div><h3>1-a-1 e feedback</h3><p>Roteiro de 1-a-1 gerado por pessoa, com histórico e pontos sensíveis. O feedback difícil ensaiado antes, sem rodeio na hora da conversa.</p></div></div>
+      <div class="sys rv"><div class="sic">🎯</div><div><h3>Metas & desdobramento</h3><p>Traduza a meta da diretoria em meta de cada pessoa. A IA desdobra, acompanha e mostra quem está no verde e quem precisa de você.</p></div></div>
+      <div class="sys rv"><div class="sic">🧩</div><div><h3>Contratar & desligar</h3><p>Descrição de vaga, roteiro de entrevista, análise de currículo e a conversa de desligamento conduzida com respeito e critério.</p></div></div>
+      <div class="sys rv"><div class="sic">📈</div><div><h3>Falar com a diretoria</h3><p>Transforme operação em narrativa: status report, business review e aquele e-mail difícil pro seu chefe — com o dado sustentando.</p></div></div>
+      <div class="sys rv"><div class="sic">🛠️</div><div><h3>Arsenal do gerente</h3><p>100+ prompts, modelos e agentes prontos pra rotina de gestão. Testados e refinados por quem gerencia time de verdade.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVES -->
+<section class="section band-tint" id="lives">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Toda semana ao vivo</span>
+    <div class="lives-grid">
+      <div>
+        <h2 class="rv">Lives semanais: gestão, IA e o caso real da semana</h2>
+        <p class="lede rv" style="margin-top:16px">Imagine terminar cada semana sabendo qual sistema de gestão colocar pra rodar na segunda. Um caso real, um sistema pra implementar e Q&A pra resolver o seu ao vivo.</p>
+        <div class="chips">
+          <span class="chip">▶ Ao vivo toda semana</span>
+          <span class="chip">↺ Gravações disponíveis</span>
+          <span class="chip">◇ Q&A com seu caso</span>
+        </div>
+      </div>
+      <div class="live-list">
+        <div class="live-item rv"><div class="li-ic">📊</div><div class="li-t">Montar um painel de metas que o time olha sozinho</div><span class="li-tag">Metas</span></div>
+        <div class="live-item rv"><div class="li-ic">💬</div><div class="li-t">1-a-1 com IA: o roteiro que faz a pessoa abrir o jogo</div><span class="li-tag">Liderança</span></div>
+        <div class="live-item rv"><div class="li-ic">📈</div><div class="li-t">Report pra diretoria em 20 minutos com IA</div><span class="li-tag">Report</span></div>
+        <div class="live-item rv"><div class="li-ic">◇</div><div class="li-t">Q&A: traga seu caso de gestão e resolvemos ao vivo</div><span class="li-tag">Q&A</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT -->
+<section class="section">
+  <div class="wrap sup-grid">
+    <div class="chatbox rv">
+      <div class="chat-top"><b></b> Suporte Comando — online</div>
+      <div class="msg them">Preciso dar um feedback duro pro meu melhor vendedor amanhã e não quero perder ele. Como conduzo? 22:07</div>
+      <div class="msg you">Bora estruturar:
+        <ol>
+          <li>Comece pelo fato e pelo impacto no número — não pela pessoa.</li>
+          <li>Pergunte a leitura dele antes de dar a sua.</li>
+          <li>Feche com um acordo e uma data.</li>
+        </ol>
+        Te mando o roteiro pronto pra você só editar.
+        <span class="ok">✓ Resolvido</span>
+      </div>
+      <div class="msg them">Salvou. A conversa foi ótima e ele topou o plano. ✅</div>
+    </div>
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Suporte real</span>
+      <h2 class="rv" style="font-size:clamp(28px,4vw,44px);margin:16px 0 16px">Empacou numa situação de gestão? Não espera até segunda.</h2>
+      <p class="lede rv">Feedback difícil hoje à noite? Meta escapando e você sem leitura? Poste seu caso e receba resposta de quem já passou por isso — em horas, não em dias.</p>
+      <ul class="sup-list">
+        <li class="rv"><span class="ck">✓</span> Resposta de quem já liderou time, não de estagiário</li>
+        <li class="rv"><span class="ck">✓</span> Especialistas em gestão dedicados, não voluntários</li>
+        <li class="rv"><span class="ck">✓</span> Ativo todos os dias úteis</li>
+        <li class="rv"><span class="ck">✓</span> Contexto do SEU time, não resposta genérica</li>
+      </ul>
+      <div class="sup-stats rv">
+        <div class="ss"><div class="n">98%</div><div class="l">Respostas rápidas</div></div>
+        <div class="ss"><div class="n">100%</div><div class="l">Gente real</div></div>
+        <div class="ss"><div class="n">7/7</div><div class="l">Dias por semana</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="section band-tint">
+  <div class="wrap tl-grid">
+    <div>
+      <span class="eyebrow muted">Em constante evolução</span>
+      <h2 class="rv" style="margin:16px 0 16px">Sempre um <span class="go">passo à frente</span></h2>
+      <p class="lede rv">Diferente de curso estático, a comunidade evolui com o mercado. Ferramenta nova, sistema novo, automação nova — você recebe primeiro.</p>
+    </div>
+    <div>
+      <div class="timeline">
+        <div class="tl-item rv"><span class="tl-dot"></span><div><span class="tl-tag">Agente</span><span class="tl-t">Agente que monta o status report da semana</span></div><span class="tl-date">Abr 2026</span></div>
+        <div class="tl-item rv"><span class="tl-dot"></span><div><span class="tl-tag">Modelo</span><span class="tl-t">Roteiro de PDI por competência</span></div><span class="tl-date">Abr 2026</span></div>
+        <div class="tl-item rv"><span class="tl-dot"></span><div><span class="tl-tag">Sistema</span><span class="tl-t">Painel de metas com farol automático</span></div><span class="tl-date">Mar 2026</span></div>
+        <div class="tl-item rv"><span class="tl-dot"></span><div><span class="tl-tag">Automação</span><span class="tl-t">Cobrança de entregas no automático</span></div><span class="tl-date">Mar 2026</span></div>
+      </div>
+      <p class="tl-more">E muito mais a cada semana…</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="depoimentos">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow muted">Quem já faz parte</span>
+      <h2 class="rv">Gerentes reais. Resultados reais.</h2>
+    </div>
+    <div class="tst-grid">
+      <div class="tst rv"><div class="stars">★★★★★</div><p>"Parei de ser o gargalo. Deleguei com clareza e minha área bateu meta dois meses seguidos."</p><div class="who"><div class="av" style="background:var(--go)">R</div><div><div class="nm">Rafael</div><div class="rl">Gerente Comercial</div></div></div></div>
+      <div class="tst rv"><div class="stars">★★★★★</div><p>"Meu 1-a-1 mudou de figura. As pessoas chegam mais preparadas e eu chego sabendo o que falar."</p><div class="who"><div class="av" style="background:var(--steel)">C</div><div><div class="nm">Camila</div><div class="rl">Coordenadora de Operações</div></div></div></div>
+      <div class="tst rv"><div class="stars">★★★★★</div><p>"O report que tomava minha sexta inteira hoje sai em meia hora. Sobrou tempo pra realmente liderar."</p><div class="who"><div class="av" style="background:var(--amber)">D</div><div><div class="nm">Diego</div><div class="rl">Gerente Industrial</div></div></div></div>
+      <div class="tst rv"><div class="stars">★★★★★</div><p>"Entrei na review com o número e a causa na mão. Meu diretor perguntou onde eu tinha aprendido aquilo."</p><div class="who"><div class="av" style="background:var(--go)">A</div><div><div class="nm">Aline</div><div class="rl">Gerente de CS</div></div></div></div>
+      <div class="tst rv"><div class="stars">★★★★★</div><p>"Cobrança sem desgaste. O time entende o porquê e eu parei de ser o chato da história."</p><div class="who"><div class="av" style="background:var(--steel)">M</div><div><div class="nm">Marcos</div><div class="rl">Supervisor de Logística</div></div></div></div>
+      <div class="tst rv"><div class="stars">★★★★★</div><p>"Assumi uma área nova sem conhecer o time e a IA me deu o mapa da operação em uma semana."</p><div class="who"><div class="av" style="background:var(--amber)">P</div><div><div class="nm">Patrícia</div><div class="rl">Gerente de Projetos</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOR WHOM + CREDIBILITY -->
+<section class="section band-tint">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow muted">Transparência total</span>
+      <h2 class="rv">Pra quem é (e pra quem não é)</h2>
+    </div>
+    <div class="fit-grid">
+      <div class="fit yes rv">
+        <h3>✓ É pra você se…</h3>
+        <ul>
+          <li><span class="m">✓</span> Gerencia um time e é cobrado por meta</li>
+          <li><span class="m">✓</span> Vive apagando incêndio e quer voltar a liderar</li>
+          <li><span class="m">✓</span> Quer usar IA no seu cargo, não em teoria</li>
+          <li><span class="m">✓</span> Foi promovido há pouco e ainda está se achando na função</li>
+          <li><span class="m">✓</span> Precisa reportar pra diretoria e quer parar de sofrer com isso</li>
+        </ul>
+      </div>
+      <div class="fit no rv">
+        <h3>✕ Não é pra você se…</h3>
+        <ul>
+          <li><span class="m">✕</span> Procura fórmula mágica sem implementar nada</li>
+          <li><span class="m">✕</span> Quer só teoria acadêmica sobre liderança</li>
+          <li><span class="m">✕</span> Não topa dedicar 2h por semana pra aplicar</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cred rv">
+      <span class="eyebrow muted" style="justify-content:center;display:flex">Quem está por trás</span>
+      <div class="stats" style="margin-top:24px">
+        <div class="st"><div class="n">+2.000</div><div class="l">gerentes formados</div></div>
+        <div class="st"><div class="n">15 anos</div><div class="l">de operação real</div></div>
+        <div class="st"><div class="n">100+</div><div class="l">sistemas prontos</div></div>
+      </div>
+      <p class="who">Um time de gente que gerenciou operação de verdade — bateu meta, cobrou time, apresentou pra diretoria e sobreviveu à segunda-feira. Não é guru de palco: é quem senta na sua cadeira.</p>
+      <p class="note">↳ Área editável: troque números, fotos e bio pelos dados reais do seu projeto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="preco">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow"><span class="dot"></span>Faça parte</span>
+      <h2 class="rv">Invista em <span class="go">liderar melhor</span></h2>
+      <p class="lede rv">Acesso completo a tudo que a comunidade Comando oferece. Um investimento que se paga na primeira semana que você não vira a noite.</p>
+    </div>
+
+    <div class="price-wrap">
+      <div class="price-note rv">
+        ⚠ <b>Turma com preço de lançamento.</b> Você não está comprando um curso — é suporte de gestão, lives semanais e sistemas novos toda semana. Conforme a comunidade cresce, o valor sobe. Quem entra agora fica com a <b>mensalidade congelada</b>, pra sempre.
+      </div>
+      <div class="price-card rv">
+        <span class="badge">◆ Comunidade Comando · IA para gerentes</span>
+        <div class="stack">
+          <div class="row"><span>Lives semanais de gestão + IA (52/ano)</span><span class="v">R$6.000/ano</span></div>
+          <div class="row"><span>6 trilhas com +20h de sistemas de gestão</span><span class="v">R$3.000/ano</span></div>
+          <div class="row"><span>Suporte de quem já liderou time</span><span class="v">R$2.400/ano</span></div>
+          <div class="row"><span>100+ agentes e modelos pro gerente</span><span class="v">R$1.500/ano</span></div>
+          <div class="row"><span>Rede de gerentes</span><span class="v">R$1.200/ano</span></div>
+          <div class="row"><span>Sistemas novos toda semana</span><span class="v">R$1.200/ano</span></div>
+          <div class="row total"><span>Valor total de mercado</span><span class="v">R$15.300/ano</span></div>
+        </div>
+        <div class="price-big">
+          <span class="pl">Seu investimento</span>
+          <div class="amt"><span class="cur">R$</span><span class="n">97</span><span class="per">/mês</span></div>
+          <div class="pd">Preço especial de lançamento</div>
+        </div>
+        <ul class="feats">
+          <li><span class="ck">✓</span> Lives semanais com quem gerencia meta de verdade (52/ano)</li>
+          <li><span class="ck">✓</span> 6 trilhas com +20h de sistemas prontos pra copiar</li>
+          <li><span class="ck">✓</span> Suporte de especialistas que já viveram o SEU dilema</li>
+          <li><span class="ck">✓</span> 100+ agentes e modelos pra rotina de gestão</li>
+          <li><span class="ck">✓</span> Painel de metas, 1-a-1, report e delegação com IA</li>
+          <li><span class="ck">✓</span> Conteúdo atualizado toda semana — nunca fica obsoleto</li>
+          <li><span class="ck">✓</span> Rede de gerentes pra trocar e não decidir sozinho</li>
+          <li><span class="ck">✓</span> Biblioteca completa de gravações — assista quando quiser</li>
+        </ul>
+        <a class="btn" href="#">Garantir minha vaga antes que o preço suba <span class="arw">→</span></a>
+        <div class="guarantee">
+          <span>◷ Garantia 7 dias</span>
+          <span>🔒 Pagamento seguro</span>
+          <span>✕ Cancele quando quiser</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section band-tint" id="faq">
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow muted">Tire suas dúvidas</span>
+      <h2 class="rv">Perguntas frequentes</h2>
+    </div>
+    <div class="faq">
+      <details class="q"><summary>Preciso saber programar? <span class="pm">+</span></summary><div class="ans">Não. Tudo é copiar, adaptar ao seu time e usar. Se você usa WhatsApp e planilha, você usa os sistemas.</div></details>
+      <details class="q"><summary>Serve pra qualquer área? <span class="pm">+</span></summary><div class="ans">Sim. Comercial, operações, indústria, atendimento, projetos — a lógica de gerenciar gente e bater meta é a mesma. Os exemplos você adapta ao seu contexto.</div></details>
+      <details class="q"><summary>Sou gerente novo, dou conta? <span class="pm">+</span></summary><div class="ans">Foi feito pensando em você. Os sistemas encurtam a curva de quem assumiu a função há pouco e ainda está descobrindo o que fazer primeiro.</div></details>
+      <details class="q"><summary>As lives ficam gravadas? <span class="pm">+</span></summary><div class="ans">Todas. Assiste quando quiser, quantas vezes precisar, no seu ritmo.</div></details>
+      <details class="q"><summary>Como funciona o suporte? <span class="pm">+</span></summary><div class="ans">Você posta seu caso de gestão e recebe resposta de quem já passou por isso — nos dias úteis, de forma rápida e com o contexto do seu time.</div></details>
+      <details class="q"><summary>Posso cancelar quando quiser? <span class="pm">+</span></summary><div class="ans">Sim, em dois cliques. Sem multa e sem ligação de retenção.</div></details>
+      <details class="q"><summary>Tem garantia? <span class="pm">+</span></summary><div class="ans">7 dias incondicionais. Não curtiu, devolvemos tudo. O risco é nosso.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="section final">
+  <div class="fglow"></div>
+  <div class="wrap">
+    <span class="eyebrow" style="justify-content:center;display:flex"><span class="dot"></span>Sua vez de assumir o comando</span>
+    <h2 class="rv">Semana que vem tem sistema novo. Você vai estar no painel ou correndo atrás?</h2>
+    <p class="lede rv">Enquanto você pensa, os membros já estão implementando o sistema desta semana. Cada semana que passa é uma live, uma ferramenta e uma decisão melhor que você não recupera.</p>
+    <div class="facts">
+      <span>◷ Acesso imediato</span>
+      <span>↑ Vagas com preço atual</span>
+      <span>✓ Garantia de 7 dias</span>
+    </div>
+    <a class="btn" href="#preco">Entrar agora e pegar meu primeiro sistema <span class="arw">→</span></a>
+    <p class="microtrust" style="margin-top:16px">Garantia incondicional de 7 dias · Cancele quando quiser</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="fl">Comando<span class="mk">.</span> <span style="font-weight:500;color:var(--muted);font-size:14px">— IA para gerentes</span>
+        <div class="cnpj">Sua Empresa LTDA — CNPJ 00.000.000/0001-00</div>
+      </div>
+      <div class="flinks">
+        <a href="#">Termos de Uso</a>
+        <a href="#">Política de Privacidade</a>
+        <a href="#">Contato</a>
+      </div>
+    </div>
+    <p class="disc">© 2026 Sua Empresa LTDA. Todos os direitos reservados. Este site não faz parte do Facebook, Google ou qualquer plataforma de anúncios. Os resultados apresentados são de membros reais e podem variar conforme dedicação e aplicação. Página modelo — substitua CNPJ, links, depoimentos e credenciais pelos dados reais do seu projeto.</p>
+  </div>
+</footer>
+
+<script>
+  // sticky nav bg
+  const nav=document.getElementById('nav');
+  addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>20));
+
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  // reveal on scroll
+  const io=new IntersectionObserver((es)=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}});
+  },{threshold:.14,rootMargin:'0px 0px -60px 0px'});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+  // gauge + counter (hero panel)
+  const TARGET=78, arc=document.getElementById('gaugeArc'), num=document.getElementById('gaugeNum');
+  const C=326.7;
+  function setGauge(p){arc.style.strokeDashoffset=C-(C*p/100); num.textContent=Math.round(p)+'%';}
+  if(reduce){ setGauge(TARGET); }
+  else{
+    const pio=new IntersectionObserver((es)=>{
+      es.forEach(e=>{
+        if(e.isIntersecting){
+          arc.style.transition='stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';
+          let start=null;
+          function step(t){ if(!start)start=t; const k=Math.min((t-start)/1400,1);
+            num.textContent=Math.round(TARGET*(k))+'%'; if(k<1)requestAnimationFrame(step); }
+          setGauge(TARGET); requestAnimationFrame(step);
+          // farol atenção -> verde depois de 1.8s
+          setTimeout(()=>{
+            const f=document.getElementById('farolFlip');
+            if(f){const d=f.querySelector('.fd'),s=f.querySelector('.fs');
+              d.className='fd g'; s.className='fs g'; s.textContent='no verde';}
+          },1900);
+          pio.disconnect();
+        }
+      });
+    },{threshold:.4});
+    pio.observe(arc.closest('.panel'));
+  }
+</script>
+</body>
+</html>
