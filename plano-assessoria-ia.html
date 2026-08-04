@@ -1,0 +1,841 @@
+<title>Plano de Assessoria em IA — Gerentes de Pequenas Empresas</title>
+<style>
+/* ── TOKENS ──────────────────────────────────────────── */
+:root {
+  --bg:      #F3F5FA;
+  --surface: #FFFFFF;
+  --text-h:  #09091E;
+  --text-b:  #3A4168;
+  --text-m:  #8891B3;
+  --accent:  #2554E4;
+  --ac-bg:   #EAF0FC;
+  --warm:    #B55A00;
+  --warm-bg: #FEF3C7;
+  --jade:    #056F4E;
+  --jade-bg: #D1FAE5;
+  --border:  rgba(9,9,30,.10);
+  --sh:      0 1px 3px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:      #08091A;
+    --surface: #101325;
+    --text-h:  #DEE2F4;
+    --text-b:  #8892B8;
+    --text-m:  #46506E;
+    --accent:  #4675F4;
+    --ac-bg:   #0F1A48;
+    --warm:    #F59E0B;
+    --warm-bg: #261800;
+    --jade:    #0FB97A;
+    --jade-bg: #032513;
+    --border:  rgba(255,255,255,.08);
+    --sh:      0 1px 3px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.18);
+  }
+}
+:root[data-theme="dark"] {
+  --bg:      #08091A;
+  --surface: #101325;
+  --text-h:  #DEE2F4;
+  --text-b:  #8892B8;
+  --text-m:  #46506E;
+  --accent:  #4675F4;
+  --ac-bg:   #0F1A48;
+  --warm:    #F59E0B;
+  --warm-bg: #261800;
+  --jade:    #0FB97A;
+  --jade-bg: #032513;
+  --border:  rgba(255,255,255,.08);
+  --sh:      0 1px 3px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.18);
+}
+:root[data-theme="light"] {
+  --bg:      #F3F5FA;
+  --surface: #FFFFFF;
+  --text-h:  #09091E;
+  --text-b:  #3A4168;
+  --text-m:  #8891B3;
+  --accent:  #2554E4;
+  --ac-bg:   #EAF0FC;
+  --warm:    #B55A00;
+  --warm-bg: #FEF3C7;
+  --jade:    #056F4E;
+  --jade-bg: #D1FAE5;
+  --border:  rgba(9,9,30,.10);
+  --sh:      0 1px 3px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.04);
+}
+
+/* ── RESET ───────────────────────────────────────────── */
+*,*::before,*::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text-b);
+  font-family: system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background .2s, color .2s;
+}
+a { color: var(--accent); text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ── LAYOUT ──────────────────────────────────────────── */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+.section { padding: 88px 0; }
+
+.eyebrow {
+  display: inline-block;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: Georgia,'Times New Roman',serif;
+  font-size: clamp(1.85rem,4vw,2.75rem);
+  font-weight: 700;
+  color: var(--text-h);
+  line-height: 1.18;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.section-sub {
+  font-size: 1.05rem;
+  color: var(--text-b);
+  max-width: 560px;
+  line-height: 1.78;
+  margin-top: 14px;
+}
+.section-header { margin-bottom: 52px; }
+
+/* ── NAV ─────────────────────────────────────────────── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #070916;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 28px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.nav-logo {
+  width: 32px; height: 32px;
+  background: #2554E4;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .72rem; font-weight: 800; color: #fff;
+  letter-spacing: -.01em;
+}
+.nav-name {
+  font-size: .88rem; font-weight: 600;
+  color: #C8D0EC; letter-spacing: -.01em;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 28px;
+  list-style: none;
+}
+.nav-links a { font-size: .82rem; color: #5A6484; transition: color .2s; }
+.nav-links a:hover { color: #C8D0EC; }
+.theme-toggle {
+  background: none;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px;
+  padding: 5px 14px;
+  color: #5A6484; font-size: .76rem;
+  cursor: pointer; transition: all .2s;
+  font-family: inherit; white-space: nowrap;
+}
+.theme-toggle:hover { border-color: rgba(255,255,255,.25); color: #C8D0EC; }
+.theme-toggle:focus-visible { outline: 2px solid #4675F4; outline-offset: 2px; }
+
+/* ── HERO ────────────────────────────────────────────── */
+.hero {
+  background: #070916;
+  position: relative;
+  overflow: hidden;
+  padding: 92px 0 104px;
+}
+.hero-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,.034) 1px, transparent 1px);
+  background-size: 26px 26px;
+  pointer-events: none;
+}
+.hero-glow {
+  position: absolute;
+  width: 560px; height: 560px;
+  background: radial-gradient(circle, rgba(37,84,228,.16) 0%, transparent 65%);
+  top: -120px; right: -60px;
+  pointer-events: none;
+}
+.hero-inner { position: relative; z-index: 1; }
+
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(37,84,228,.16);
+  border: 1px solid rgba(37,84,228,.32);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: .74rem; font-weight: 700;
+  color: #7AA2FF; margin-bottom: 36px;
+  letter-spacing: .05em; text-transform: uppercase;
+}
+.pill-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #4675F4; flex-shrink: 0;
+}
+
+.hero-headline {
+  font-family: Georgia,'Times New Roman',serif;
+  font-size: clamp(3.2rem, 8vw, 6rem);
+  font-weight: 700;
+  color: #DDE2F4;
+  line-height: 1.03;
+  letter-spacing: -.038em;
+  text-wrap: balance;
+  margin-bottom: 28px;
+}
+.hero-headline em { font-style: italic; color: #587AFF; }
+
+.hero-sub {
+  font-size: 1.08rem; color: #636B8C;
+  max-width: 520px; line-height: 1.82;
+  margin-bottom: 52px;
+}
+
+.hero-stats {
+  display: flex; align-items: center;
+  gap: 36px; flex-wrap: wrap;
+  margin-bottom: 52px;
+}
+.stat-num {
+  font-family: Georgia,serif;
+  font-size: 2.5rem; font-weight: 700;
+  color: #DDE2F4; line-height: 1;
+  letter-spacing: -.025em;
+}
+.stat-label {
+  font-size: .7rem; color: #42496A;
+  text-transform: uppercase; letter-spacing: .09em;
+  margin-top: 6px;
+}
+.stat-rule {
+  width: 1px; height: 44px;
+  background: rgba(255,255,255,.09); flex-shrink: 0;
+}
+
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #2554E4; color: #fff;
+  padding: 14px 28px; border-radius: 9px;
+  font-weight: 700; font-size: .95rem;
+  transition: background .2s, transform .1s;
+  letter-spacing: -.01em;
+}
+.hero-cta:hover { background: #1A3FC2; transform: translateY(-1px); color: #fff; }
+.hero-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ── CHALLENGE ───────────────────────────────────────── */
+.challenge { background: var(--bg); }
+.pain-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 20px;
+}
+.pain-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 28px;
+  box-shadow: var(--sh);
+}
+.pain-icon { font-size: 1.55rem; display: block; margin-bottom: 16px; }
+.pain-title { font-weight: 700; color: var(--text-h); font-size: .95rem; margin-bottom: 8px; }
+.pain-body { font-size: .875rem; color: var(--text-b); line-height: 1.68; }
+
+/* ── MODULES ─────────────────────────────────────────── */
+.modules {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 22px;
+}
+.module-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 26px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .15s, box-shadow .15s;
+}
+.module-card:hover { transform: translateY(-2px); box-shadow: var(--sh); }
+.module-ghost {
+  position: absolute; top: -10px; right: 14px;
+  font-family: Georgia,serif;
+  font-size: 6.5rem; font-weight: 700;
+  color: var(--border); line-height: 1;
+  user-select: none; pointer-events: none;
+  letter-spacing: -.05em;
+}
+.module-badge {
+  display: inline-block;
+  background: var(--ac-bg); color: var(--accent);
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 100px;
+  margin-bottom: 14px;
+}
+.module-title {
+  font-family: Georgia,serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--text-h); line-height: 1.3;
+  margin-bottom: 10px;
+}
+.module-desc { font-size: .875rem; color: var(--text-b); line-height: 1.66; margin-bottom: 18px; }
+.module-list {
+  list-style: none;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.module-list li {
+  font-size: .82rem; color: var(--text-b);
+  padding: 5px 0;
+  display: flex; align-items: flex-start; gap: 8px;
+  line-height: 1.5;
+}
+.module-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+/* ── SKILLS (always dark) ────────────────────────────── */
+.skills { background: #070916; padding: 88px 0; }
+.skills-eyebrow { color: #7AA2FF; }
+.skills-title { color: #DDE2F4; }
+.skills-sub { color: #5A6282; }
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  margin-top: 48px;
+}
+.skill-card {
+  display: flex; align-items: flex-start; gap: 16px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 12px; padding: 20px;
+  transition: border-color .2s;
+}
+.skill-card:hover { border-color: rgba(70,117,244,.4); }
+.skill-ico {
+  width: 42px; height: 42px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; flex-shrink: 0;
+}
+.ico-blue   { background: rgba(70,117,244,.2); }
+.ico-amber  { background: rgba(245,158,11,.2); }
+.ico-jade   { background: rgba(15,185,122,.2); }
+.ico-violet { background: rgba(139,92,246,.2); }
+.skill-name { font-weight: 700; font-size: .9rem; color: #C8D0EC; margin-bottom: 5px; }
+.skill-desc { font-size: .82rem; color: #46506E; line-height: 1.55; }
+
+/* ── METHODOLOGY ─────────────────────────────────────── */
+.methodology { background: var(--bg); }
+.timeline { position: relative; max-width: 700px; margin-top: 48px; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 19px; top: 20px; bottom: 20px;
+  width: 2px; background: var(--border);
+}
+.tl-item { display: flex; gap: 24px; margin-bottom: 26px; position: relative; }
+.tl-dot {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; z-index: 1;
+}
+.tl-n { font-weight: 800; font-size: .8rem; color: #fff; }
+.tl-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 22px;
+  flex: 1; box-shadow: var(--sh);
+}
+.tl-title { font-weight: 700; font-size: .95rem; color: var(--text-h); margin-bottom: 5px; }
+.tl-desc { font-size: .86rem; color: var(--text-b); line-height: 1.62; }
+
+/* ── RESULTS (always dark) ───────────────────────────── */
+.results { background: #070916; padding: 88px 0; }
+.results-eyebrow { color: #7AA2FF; }
+.results-title { color: #DDE2F4; }
+.results-sub { color: #5A6282; max-width: 500px; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+  margin-top: 56px;
+}
+.metric {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 13px; padding: 32px 20px;
+  text-align: center;
+}
+.metric-val {
+  font-family: Georgia,serif;
+  font-size: 3rem; font-weight: 700;
+  line-height: 1; margin-bottom: 12px;
+  letter-spacing: -.03em;
+}
+.mv-blue  { color: #587AFF; }
+.mv-jade  { color: #0FB97A; }
+.mv-amber { color: #F59E0B; }
+.mv-white { color: #DDE2F4; }
+.metric-lbl { font-size: .8rem; color: #42496A; line-height: 1.45; }
+.results-note { margin-top: 40px; text-align: center; font-size: .78rem; color: #2E3550; }
+
+/* ── CTA ─────────────────────────────────────────────── */
+.cta-section {
+  background: #2554E4; padding: 92px 0;
+  text-align: center; position: relative; overflow: hidden;
+}
+.cta-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+.cta-inner { position: relative; z-index: 1; }
+.cta-title {
+  font-family: Georgia,serif;
+  font-size: clamp(2rem,4.5vw,3.2rem);
+  font-weight: 700; color: #fff;
+  line-height: 1.2; text-wrap: balance;
+  margin-bottom: 16px;
+}
+.cta-desc {
+  color: rgba(255,255,255,.75);
+  font-size: 1.05rem; max-width: 460px;
+  margin: 0 auto 40px; line-height: 1.78;
+}
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #fff; color: #1A3DC0;
+  padding: 15px 30px; border-radius: 9px;
+  font-weight: 700; font-size: .95rem;
+  transition: transform .1s, box-shadow .2s;
+  box-shadow: 0 4px 18px rgba(0,0,0,.22);
+  letter-spacing: -.01em;
+}
+.cta-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(0,0,0,.28); color: #1A3DC0; }
+.cta-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* ── FOOTER ──────────────────────────────────────────── */
+.footer { background: #050812; padding: 36px 0; border-top: 1px solid rgba(255,255,255,.04); }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.footer-brand { display: flex; align-items: center; gap: 10px; }
+.footer-copy { font-size: .78rem; color: #282F4A; }
+
+/* ── RESPONSIVE ──────────────────────────────────────── */
+@media (max-width: 920px) {
+  .modules-grid,
+  .skills-grid { grid-template-columns: repeat(2,1fr); }
+  .metrics { grid-template-columns: repeat(2,1fr); }
+  .pain-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 640px) {
+  .modules-grid,
+  .skills-grid,
+  .pain-grid,
+  .metrics { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .hero-stats { gap: 20px; }
+  .stat-rule { display: none; }
+  .section { padding: 64px 0; }
+  .skills,.results { padding: 64px 0; }
+  .timeline::before { left: 15px; }
+  .tl-dot { width: 32px; height: 32px; }
+}
+</style>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#">
+      <div class="nav-logo">IA</div>
+      <span class="nav-name">Assessoria IA · Gerentes</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#programa">Programa</a></li>
+      <li><a href="#ferramentas">Ferramentas</a></li>
+      <li><a href="#metodologia">Metodologia</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle">◐ Tema</button>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-dots"></div>
+  <div class="hero-glow"></div>
+  <div class="container hero-inner">
+    <div class="hero-pill">
+      <span class="pill-dot"></span>
+      Programa de assessoria · 12 semanas
+    </div>
+    <h1 class="hero-headline">
+      Gestão mais<br>
+      <em>inteligente</em>,<br>
+      empresa mais<br>
+      produtiva.
+    </h1>
+    <p class="hero-sub">
+      Assessoria estruturada em IA para gerentes de pequenas empresas —
+      da automação de tarefas ao uso de agentes inteligentes na operação,
+      com resultado mensurável em até 90 dias.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Semanas</div>
+      </div>
+      <div class="stat-rule"></div>
+      <div class="stat">
+        <div class="stat-num">+40%</div>
+        <div class="stat-label">Produtividade</div>
+      </div>
+      <div class="stat-rule"></div>
+      <div class="stat">
+        <div class="stat-num">6</div>
+        <div class="stat-label">Módulos práticos</div>
+      </div>
+      <div class="stat-rule"></div>
+      <div class="stat">
+        <div class="stat-num">ROI</div>
+        <div class="stat-label">Em até 90 dias</div>
+      </div>
+    </div>
+    <a class="hero-cta" href="#programa">Ver o programa completo →</a>
+  </div>
+</section>
+
+<!-- ── DESAFIO ── -->
+<section class="section challenge">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">O problema</span>
+      <h2 class="section-title">O custo invisível da gestão sem IA</h2>
+      <p class="section-sub">Gerentes de pequenas empresas perdem em média 3 a 4 horas por dia em tarefas que poderiam ser automatizadas — tempo que deveria estar no crescimento estratégico.</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <span class="pain-icon">⏱️</span>
+        <div class="pain-title">Sobrecarga operacional</div>
+        <p class="pain-body">Relatórios manuais, e-mails repetitivos, agendamentos e controles consomem horas do dia — e impedem o foco no que realmente faz o negócio crescer.</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">📊</span>
+        <div class="pain-title">Decisões sem dados suficientes</div>
+        <p class="pain-body">Escolhas estratégicas feitas no feeling, sem análises em tempo real, sem previsões confiáveis. IA muda isso — sem precisar ser técnico ou contratar analistas.</p>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">🔄</span>
+        <div class="pain-title">Dificuldade de escalar</div>
+        <p class="pain-body">Crescer sem aumentar a equipe parece impossível. Com agentes de IA e automações bem desenhadas, você multiplica a capacidade sem novas contratações.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MÓDULOS ── -->
+<section class="section modules" id="programa">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">O programa</span>
+      <h2 class="section-title">6 módulos. 12 semanas.<br>Transformação concreta.</h2>
+      <p class="section-sub">Cada módulo combina teoria aplicada ao seu negócio, ferramentas práticas e um entregável concreto que você já começa a usar durante a assessoria.</p>
+    </div>
+    <div class="modules-grid">
+
+      <div class="module-card">
+        <div class="module-ghost">1</div>
+        <span class="module-badge">Semanas 1–2</span>
+        <h3 class="module-title">Diagnóstico e Fundamentos de IA</h3>
+        <p class="module-desc">Mapeamento do negócio, identificação de oportunidades e primeiros experimentos com ferramentas de IA aplicadas ao seu contexto real.</p>
+        <ul class="module-list">
+          <li>Mapeamento de processos e gargalos</li>
+          <li>Ecossistema de IA: Claude, ChatGPT, Gemini, Perplexity</li>
+          <li>Como avaliar ferramentas para o seu setor</li>
+          <li>Primeiros prompts estratégicos de gestão</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-ghost">2</div>
+        <span class="module-badge">Semanas 3–4</span>
+        <h3 class="module-title">Automação de Processos Repetitivos</h3>
+        <p class="module-desc">Identifique e automatize as tarefas que mais consomem tempo da equipe — sem precisar escrever uma linha de código.</p>
+        <ul class="module-list">
+          <li>Priorização de automações por impacto</li>
+          <li>n8n e Make: fluxos sem código</li>
+          <li>Automação de e-mails, relatórios e agendamentos</li>
+          <li>Integração entre sistemas via API visual</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-ghost">3</div>
+        <span class="module-badge">Semanas 5–6</span>
+        <h3 class="module-title">Agentes de IA na Operação</h3>
+        <p class="module-desc">Crie e implante agentes que trabalham de forma autônoma — pesquisando, organizando e executando tarefas enquanto você faz outra coisa.</p>
+        <ul class="module-list">
+          <li>O que diferencia agentes de simples chatbots</li>
+          <li>Agente de gestão de tarefas e projetos</li>
+          <li>Agente de pesquisa e síntese de informações</li>
+          <li>Workflows agênticos com Claude e n8n</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-ghost">4</div>
+        <span class="module-badge">Semanas 7–8</span>
+        <h3 class="module-title">IA para Atendimento e Vendas</h3>
+        <p class="module-desc">Automatize o atendimento, qualifique leads e melhore conversões com IA integrada ao WhatsApp e aos seus canais de venda.</p>
+        <ul class="module-list">
+          <li>Chatbots inteligentes no WhatsApp Business</li>
+          <li>Qualificação automática de leads com IA</li>
+          <li>Scripts de vendas gerados e refinados por IA</li>
+          <li>Follow-up e pós-venda automatizados</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-ghost">5</div>
+        <span class="module-badge">Semanas 9–10</span>
+        <h3 class="module-title">Dados e Decisões com IA</h3>
+        <p class="module-desc">Transforme planilhas em insights acionáveis. IA analisa seus dados e apresenta o que você precisa saber para decidir melhor e mais rápido.</p>
+        <ul class="module-list">
+          <li>Análise de planilhas e relatórios com IA</li>
+          <li>Dashboards simples com insights automáticos</li>
+          <li>Previsão de demanda e fluxo de caixa</li>
+          <li>Relatórios executivos gerados automaticamente</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <div class="module-ghost">6</div>
+        <span class="module-badge">Semanas 11–12</span>
+        <h3 class="module-title">Cultura de IA na Equipe</h3>
+        <p class="module-desc">Engaje a equipe, crie processos sustentáveis e garanta que a transformação continue depois da assessoria — sem depender de você para tudo.</p>
+        <ul class="module-list">
+          <li>Como apresentar IA sem gerar resistência</li>
+          <li>Treinamento da equipe em ferramentas de IA</li>
+          <li>Criação de SOPs assistidos por IA</li>
+          <li>Plano de continuidade pós-assessoria</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── SKILLS ── -->
+<section class="skills" id="ferramentas">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow skills-eyebrow">Ferramentas &amp; agentes</span>
+      <h2 class="section-title skills-title">IA que você vai dominar</h2>
+      <p class="section-sub skills-sub">Ferramentas selecionadas pelo impacto real no dia a dia de pequenas empresas — nada de soluções genéricas ou difíceis de manter sem suporte técnico.</p>
+    </div>
+    <div class="skills-grid">
+
+      <div class="skill-card">
+        <div class="skill-ico ico-blue">🤖</div>
+        <div>
+          <div class="skill-name">Claude (Anthropic)</div>
+          <div class="skill-desc">Assistente estratégico de gestão e base para construção de agentes de IA personalizados para o seu negócio.</div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-ico ico-amber">⚡</div>
+        <div>
+          <div class="skill-name">n8n / Make</div>
+          <div class="skill-desc">Automação de fluxos de trabalho sem código. Conecta sistemas, dispara ações e elimina tarefas manuais em minutos.</div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-ico ico-jade">💬</div>
+        <div>
+          <div class="skill-name">WhatsApp Business + IA</div>
+          <div class="skill-desc">Atendimento automatizado e inteligente diretamente no canal que seus clientes já usam — 24h por dia, sem depender de atendente.</div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-ico ico-blue">📋</div>
+        <div>
+          <div class="skill-name">Google Workspace + IA</div>
+          <div class="skill-desc">Documentos, planilhas e e-mails com inteligência artificial embutida — rascunhos, análises e resumos em segundos.</div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-ico ico-violet">🔍</div>
+        <div>
+          <div class="skill-name">Análise de Dados com IA</div>
+          <div class="skill-desc">Transforme planilhas em decisões sem precisar ser analista. IA interpreta os dados e sugere próximas ações concretas.</div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-ico ico-amber">✍️</div>
+        <div>
+          <div class="skill-name">Criação de Conteúdo com IA</div>
+          <div class="skill-desc">Posts, propostas, e-mails de vendas e comunicações internas com a voz e identidade do seu negócio — gerados em segundos.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── METODOLOGIA ── -->
+<section class="section methodology" id="metodologia">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Como funciona</span>
+      <h2 class="section-title">Metodologia aplicada<br>ao seu negócio</h2>
+      <p class="section-sub">Não é um curso. É uma assessoria — cada sessão trabalha com os processos, dados e desafios reais da sua empresa, não com exemplos genéricos.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"><span class="tl-n">1</span></div>
+        <div class="tl-box">
+          <div class="tl-title">Diagnóstico Inicial — 2 horas</div>
+          <div class="tl-desc">Sessão aprofundada para mapear processos, identificar os maiores gargalos e definir as prioridades de automação e IA para as 12 semanas. O plano é personalizado para o seu negócio.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"><span class="tl-n">2</span></div>
+        <div class="tl-box">
+          <div class="tl-title">Sessões Semanais — 2 × 1h por semana</div>
+          <div class="tl-desc">Duas sessões por semana combinando teoria aplicada e prática direta. Cada sessão avança no módulo vigente com exemplos do seu próprio negócio — nada de caso de uso genérico.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"><span class="tl-n">3</span></div>
+        <div class="tl-box">
+          <div class="tl-title">Projetos Práticos por Módulo</div>
+          <div class="tl-desc">Cada módulo gera um entregável concreto — um fluxo automatizado, um agente de IA, um dashboard de dados — que você implementa e já começa a usar durante a assessoria.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"><span class="tl-n">4</span></div>
+        <div class="tl-box">
+          <div class="tl-title">Suporte Assíncrono por WhatsApp</div>
+          <div class="tl-desc">Canal de suporte direto durante toda a assessoria para tirar dúvidas, ajustar automações e receber orientação entre sessões — sem esperar até a próxima semana.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"><span class="tl-n">5</span></div>
+        <div class="tl-box">
+          <div class="tl-title">Acompanhamento de Métricas</div>
+          <div class="tl-desc">Dashboard compartilhado com indicadores de produtividade, tempo economizado e ROI — para você ver os resultados em tempo real e comunicá-los com clareza à equipe e sócios.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── RESULTADOS ── -->
+<section class="results" id="resultados">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow results-eyebrow">Resultados esperados</span>
+      <h2 class="section-title results-title">Impacto mensurável,<br>não promessa vaga.</h2>
+      <p class="section-sub results-sub">Baseado em assessorias anteriores. Cada negócio tem seu ritmo — estes são os benchmarks que usamos como meta durante o acompanhamento.</p>
+    </div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-val mv-blue">−60%</div>
+        <div class="metric-lbl">tempo em tarefas<br>repetitivas</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val mv-jade">+40%</div>
+        <div class="metric-lbl">produtividade<br>da equipe</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val mv-amber">−35%</div>
+        <div class="metric-lbl">tempo de resposta<br>ao cliente</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val mv-white">90d</div>
+        <div class="metric-lbl">para ROI<br>mensurável</div>
+      </div>
+    </div>
+    <p class="results-note">* Resultados médios baseados em assessorias realizadas em 2023–2024. Podem variar conforme o tipo de negócio e nível de implementação.</p>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <div class="container cta-inner">
+    <h2 class="cta-title">Pronto para transformar<br>como você gerencia?</h2>
+    <p class="cta-desc">Agende uma conversa sem compromisso. Em 30 minutos identificamos as maiores oportunidades de IA para o seu negócio.</p>
+    <a class="cta-btn" href="https://wa.me/5584999688242?text=Ol%C3%A1%2C%20tenho%20interesse%20na%20Assessoria%20em%20IA%20para%20Gerentes!" target="_blank" rel="noopener">Quero iniciar minha assessoria →</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo" style="background:#1A3DC0;width:28px;height:28px;font-size:.68rem;">IA</div>
+      <span class="footer-copy" style="color:#3A4468;">Assessoria em IA para Gerentes de Pequenas Empresas</span>
+    </div>
+    <span class="footer-copy">© 2025 · Todos os direitos reservados</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('themeToggle');
+  var root = document.documentElement;
+  var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  function apply(d) {
+    dark = d;
+    root.setAttribute('data-theme', d ? 'dark' : 'light');
+    btn.textContent = d ? '○ Modo claro' : '◑ Modo escuro';
+  }
+
+  apply(dark);
+  btn.addEventListener('click', function () { apply(!dark); });
+}());
+</script>
