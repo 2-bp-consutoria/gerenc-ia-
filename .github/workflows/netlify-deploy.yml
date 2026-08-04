@@ -17,5 +17,5 @@ jobs:
         with:
           args: deploy --dir=. --prod
         env:
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          NETLIFY_SITE_ID: 2da2b75c-ac68-45c3-96ee-be8e7ba25638
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
